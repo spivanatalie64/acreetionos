@@ -128,3 +128,40 @@ publish:iso:
       when: on_success
     - if: '$CI_COMMIT_TAG'
       when: on_success
+
+# ───────────────────────────────────────────────────────────────────
+# STAGE 2b – OPTIONAL i686 (32-bit) BUILD
+# Gated behind BUILD_I686=1 so the default pipeline stays x86_64-only.
+# Bootstraps the archlinux32 i686 chroot (pacstrap + systemd-nspawn,
+# same strategy as the Acreetium SSE2 build) and builds the ISO inside.
+# Requires: root runner + systemd-nspawn + arch-install-scripts.
+# (systemd-nspawn ships with systemd itself — no systemd-container pkg needed.)
+# ───────────────────────────────────────────────────────────────────
+build:iso:i686:
+  stage: build
+  tags:
+    - acreetionos
+  needs:
+    - prepare:deps
+  timeout: 6h
+  variables:
+    ACR_ARCH: i686
+    ISO_OUT_DIR_32: "${CI_PROJECT_DIR}/out32"
+  before_script:
+    - echo "==> [i686] Preparing 32-bit build..."
+    - command -v systemd-nspawn >/dev/null || pacman -S --noconfirm --needed systemd
+    - command -v pacstrap >/dev/null || pacman -S --noconfirm --needed arch-install-scripts
+    - rm -rf "${ISO_OUT_DIR_32}"
+    - mkdir -p "${ISO_OUT_DIR_32}"
+  script:
+    - echo "==> [i686] Starting 32-bit AcreetionOS ISO build (archlinux32 chroot)..."
+    - cd "${CI_PROJECT_DIR}"
+    - ACR_ARCH=i686 ./mkarchiso.sh
+    - echo "==> [i686] Build complete."
+    - find ../ISO -name '*.iso' -exec cp -v {} "${ISO_OUT_DIR_32}"/ \;
+    - cd "${ISO_OUT_DIR_32}"
+    - sha256sum *.iso > SHA256SUMS
+    - cat SHA256SUMS
+  rules:
+    - if: '$BUILD_I686 == "1"'
+      when: on_success

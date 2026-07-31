@@ -1,0 +1,56 @@
+#
+# /etc/pacman.conf — i686 (32-bit) Edition
+#
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║  This config is used for ACR_ARCH=i686 ISO builds.               ║
+# ║                                                                  ║
+# ║  AcreetionOS 32-bit builds are built against archlinux32.org     ║
+# ║  (i686 is alive and well!) inside a cached 32-bit Arch chroot.   ║
+# ║  Mirrors the Acreetium SSE2 build strategy.                      ║
+# ║                                                                  ║
+# ║  archlinux32 packages are signed with their own keyring, so we   ║
+# ║  use SigLevel = Never here — same as the Acreetium PKGBUILD.     ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
+[options]
+IgnorePkg = v4l2loopback-dkms
+NoUpgrade = pacman
+OverwriteFiles = *
+Architecture = i686
+Overwrite    = *
+# Misc options
+Color
+CheckSpace
+ParallelDownloads = 25
+
+SigLevel    = Never
+LocalFileSigLevel = Optional
+
+# ═══════════════════════════════════════════════════════════════════
+# REPOSITORIES — archlinux32 i686
+# ═══════════════════════════════════════════════════════════════════
+
+[core]
+SigLevel = Never
+Server = http://mirror.archlinux32.org/i686/core
+
+[extra]
+SigLevel = Never
+Server = http://mirror.archlinux32.org/i686/extra
+
+[community]
+SigLevel = Never
+Server = http://mirror.archlinux32.org/i686/community
+
+# ═══════════════════════════════════════════════════════════════════
+# AcreetionOS custom repos — enabled once i686 packages exist.
+# The $arch variable would resolve to i686 automatically.
+# ═══════════════════════════════════════════════════════════════════
+
+#[acreetionOSREPO-main]
+#SigLevel = Optional
+#Server = https://iso.acreetionos.org/repo-main/$arch
+
+#[personal]
+#SigLevel = Optional
+#Server = https://iso.acreetionos.org/personal
