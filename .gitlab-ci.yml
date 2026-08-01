@@ -25,7 +25,10 @@ variables:
   ISO_OUT_DIR:   "${CI_PROJECT_DIR}/out"
   WORK_DIR:      "${CI_PROJECT_DIR}/work"
   ISO_LABEL:     "AcreetionOS"
-  PUBLISH_DIR:   "/srv/http/iso"
+  # The public ISO server (us.iso.acreetionos.org:2400) roots its web
+  # tree at /drive1; AcreetionOS ISOs live under /drive1/acreetion/.
+  PUBLISH_DIR:   "/drive1/acreetion"
+  ISO_HOST:      "us-iso"
 
 workflow:
   rules:
@@ -97,8 +100,9 @@ build:iso:
 
 # ───────────────────────────────────────────────────────────────────
 # STAGE 3 – PUBLISH
-# Copies ISO to the nginx-served directory, updates latest symlink,
-# keeps the 3 most recent builds and prunes the rest.
+# Copies ISO to the public ISO server over SSH (us-iso alias in
+# ~/.ssh/config → us.iso.acreetionos.org:2400), updates latest
+# symlink, keeps the 3 most recent builds and prunes the rest.
 # ───────────────────────────────────────────────────────────────────
 publish:iso:
   stage: publish
@@ -115,14 +119,13 @@ publish:iso:
     - ISO_NAME=$(basename "${ISO_FILE}")
     - DATED_NAME="AcreetionOS-$(date +%Y%m%d)-${CI_COMMIT_SHORT_SHA}.iso"
     - echo "==> Publishing ${ISO_NAME} as ${DATED_NAME}"
-    - mkdir -p "${PUBLISH_DIR}"
-    - cp "${ISO_FILE}" "${PUBLISH_DIR}/${DATED_NAME}"
-    - cp "${ISO_OUT_DIR}/SHA256SUMS" "${PUBLISH_DIR}/SHA256SUMS"
-    - cp "${ISO_OUT_DIR}/MD5SUMS" "${PUBLISH_DIR}/MD5SUMS"
-    - ln -sf "${PUBLISH_DIR}/${DATED_NAME}" "${PUBLISH_DIR}/AcreetionOS-latest.iso"
-    - ls -t "${PUBLISH_DIR}"/AcreetionOS-2*.iso 2>/dev/null | tail -n +4 | xargs -r rm -v
+    - ssh "${ISO_HOST}" "mkdir -p ${PUBLISH_DIR}"
+    - scp "${ISO_FILE}" "${ISO_HOST}:${PUBLISH_DIR}/${DATED_NAME}"
+    - scp "${ISO_OUT_DIR}/SHA256SUMS" "${ISO_OUT_DIR}/MD5SUMS" "${ISO_HOST}:${PUBLISH_DIR}/"
+    - ssh "${ISO_HOST}" "ln -sf ${PUBLISH_DIR}/${DATED_NAME} ${PUBLISH_DIR}/AcreetionOS-latest.iso"
+    - ssh "${ISO_HOST}" "ls -t ${PUBLISH_DIR}/AcreetionOS-2*.iso 2>/dev/null | tail -n +4 | xargs -r rm -v"
     - echo "==> Done. Symlink AcreetionOS-latest.iso -> ${DATED_NAME}"
-    - ls -lh "${PUBLISH_DIR}"/AcreetionOS*.iso
+    - ssh "${ISO_HOST}" "ls -lh ${PUBLISH_DIR}/AcreetionOS*.iso"
   environment:
     name: iso-server
     url: https://iso.acreetionos.org
