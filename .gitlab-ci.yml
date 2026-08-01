@@ -106,6 +106,10 @@ publish:iso:
     - acreetionos
   needs:
     - build:iso
+  # Don't re-clone / wipe the workspace: the build:iso job already
+  # produced out/*.iso on this runner. A fresh checkout would delete it.
+  variables:
+    GIT_STRATEGY: none
   script:
     - ISO_FILE=$(ls "${ISO_OUT_DIR}"/*.iso | head -n1)
     - ISO_NAME=$(basename "${ISO_FILE}")
