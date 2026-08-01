@@ -91,7 +91,6 @@ build:iso:
   artifacts:
     name: "AcreetionOS-${CI_COMMIT_SHORT_SHA}"
     paths:
-      - out/*.iso
       - out/SHA256SUMS
       - out/MD5SUMS
     expire_in: 30 days
