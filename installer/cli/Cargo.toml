@@ -1,0 +1,19 @@
+[package]
+name = "acreetionos-installer"
+version = "0.1.0"
+edition = "2021"
+description = "Internet CLI installer for AcreetionOS"
+license = "GPL-3.0"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+anyhow = "1"
+colored = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dialoguer = "0.11"
+which = "6"
+
+[[bin]]
+name = "acreetionos-installer"
+path = "src/main.rs"
