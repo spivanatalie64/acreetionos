@@ -1,0 +1,3 @@
+[submodule "acreetionos-wallpapers"]
+	path = airootfs/usr/share/backgrounds
+	url = https://gitlab.acreetionos.org/natalie/acreetionos-wallpapers.git
