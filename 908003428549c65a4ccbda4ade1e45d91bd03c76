@@ -1,0 +1,1 @@
+why: first server ISO build on ssh-us failed at 'failed to synchronize all databases': 404 on acreetionos-main.db. Checked the repo endpoints by hand — repo-main/x86_64/acreetionOSREPO-main.db is 200, acreetionos-main.db is 404. Renamed the section to match the served db. Related: #9
