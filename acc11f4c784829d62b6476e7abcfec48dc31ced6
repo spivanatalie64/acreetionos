@@ -1,0 +1,1 @@
+why: VM test 6 stopped after the vmlinuz copy — offline debugfs showed mkinitcpio.conf/preset written but no initramfs and no mkinitcpio binary in target: the package isn't in base nor a dependency of the repo linux package. Added mkinitcpio to pacstrap. The new marker sentinel did its job: installer aborted loudly instead of claiming success. Related: #9
