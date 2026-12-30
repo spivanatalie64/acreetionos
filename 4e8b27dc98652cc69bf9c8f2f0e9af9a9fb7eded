@@ -1,0 +1,1 @@
+why: fourth VM run got to partitioning, wrote msdos label, then parted rejected 'mkpart root ext4' because msdos needs a partition type (invalid token: root / Expecting a partition type) — reproduced locally against a file image. Changed BIOS branch to mkpart primary ext4; verified set 1 boot on and the GPT branch syntax separately. Related: #9
