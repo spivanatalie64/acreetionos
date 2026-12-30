@@ -1,0 +1,1 @@
+why: third VM run died right after disk selection because candidate detection took /dev/fd0 (QEMU floppy, not filtered) and parted failed on it under set -e. Added floppy/zram/nbd/dm skips and 10 GiB minimum size so a pseudo-device cannot be picked again. Related: #9
